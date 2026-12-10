@@ -76,7 +76,14 @@ class EPUBElementTree:
             yield self.__class__(child)
 
 
-@pytest.mark.sphinx('epub', testroot='basic')
+@pytest.mark.sphinx(
+    'epub',
+    testroot='basic',
+    confoverrides={
+        'epub_uid': 'book-id',
+        'epub_identifier': 'https://example.org/book?lang=en&rev=1',
+    },
+)
 def test_build_epub(app: SphinxTestApp) -> None:
     app.build(force_all=True)
     assert (app.outdir / 'mimetype').read_text(
@@ -92,7 +99,7 @@ def test_build_epub(app: SphinxTestApp) -> None:
 
     # toc.ncx / head
     meta = list(toc.find('./ncx:head'))
-    assert meta[0].attrib == {'name': 'dtb:uid', 'content': 'unknown'}
+    assert meta[0].attrib == {'name': 'dtb:uid', 'content': app.config.epub_identifier}
     assert meta[1].attrib == {'name': 'dtb:depth', 'content': '1'}
     assert meta[2].attrib == {'name': 'dtb:totalPageCount', 'content': '0'}
     assert meta[3].attrib == {'name': 'dtb:maxPageNumber', 'content': '0'}
@@ -113,6 +120,10 @@ def test_build_epub(app: SphinxTestApp) -> None:
 
     # content.opf / metadata
     metadata = opf.find('./idpf:metadata')
+    assert opf.get('unique-identifier') == app.config.epub_uid
+    identifier = metadata.find('./dc:identifier')
+    assert identifier.get('id') == app.config.epub_uid
+    assert identifier.text == app.config.epub_identifier
     assert metadata.find('./dc:language').text == 'en'
     assert metadata.find('./dc:title').text == 'Project name not set'
     assert metadata.find('./dc:description').text == 'unknown'

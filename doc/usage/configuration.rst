@@ -2620,8 +2620,7 @@ so the HTML options also apply where appropriate.
    :type: :code-py:`str`
    :default: :code-py:`'unknown'`
 
-   A unique identifier for the document.
-   This is put in the Dublin Core metadata.
+   The XML ID of the Dublin Core element containing :confval:`epub_identifier`.
    You may use a `XML's Name format`_ string.
    You can't use hyphen, period, numbers as a first character.
 
